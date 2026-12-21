@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barista Rush ☕</title>
+<meta name="claude:search" content="Barista Rush is a timed 2D cafe game in Malay where you build drink orders in the right order. A glass fills with liquid layers and ice on a wooden counter, with pastel colours and sound effects.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#cfe5da;--stripe:#c3ddd0;--card:#fff8ec;--ink:#4a2f22;--wood:#b9804f;--wood2:#9c673b;--pink:#f6c1b8;--butter:#ffe2a0;--mint:#9fd8b5;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);box-sizing:border-box}
+*{box-sizing:border-box;font-family:Fredoka,system-ui,sans-serif}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:10px;color:var(--ink);background:repeating-linear-gradient(90deg,var(--wall) 0 34px,var(--stripe) 34px 68px)}
+.game-container{width:100%;max-width:420px;background:var(--card);border:6px solid var(--wood);border-radius:28px;padding:14px;text-align:center;box-shadow:0 10px 0 var(--wood2)}
+h1{margin:0 auto 8px;font-size:1.5rem;background:var(--pink);border-radius:50px;width:max-content;padding:2px 22px}
+.stats{display:flex;justify-content:space-between;background:var(--butter);padding:6px 16px;border-radius:12px;font-weight:700;margin-bottom:8px}
+.timer-bar-bg{height:10px;background:#ead9c4;border-radius:5px;overflow:hidden;margin-bottom:8px}
+.timer-bar-fill{height:100%;width:100%;background:#52b788;transition:width .1s linear,background .3s}
+.order-card{border:2px dashed var(--wood);border-radius:14px;padding:8px}
+.order-name{font-size:1.2rem;font-weight:700}
+.recipe-tags,.cup-area{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.tag,.cup-item{background:#f1dfc6;border-radius:8px;padding:2px 8px;font-size:.82rem}
+.stage{position:relative;margin:8px 0;border-radius:14px;overflow:hidden;background:linear-gradient(#fde9df 0 76%,transparent 76%),repeating-linear-gradient(90deg,transparent 0 78px,#7d4f2c 78px 80px),repeating-linear-gradient(177deg,var(--wood) 0 7px,var(--wood2) 7px 9px)}
+#glass{display:block;height:210px;margin:auto}
+.cup-area{min-height:24px;margin-bottom:8px}
+.ingredients{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+button{border:0;border-radius:14px;padding:10px 4px;font-size:.95rem;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 #0003;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+button:focus-visible{outline:3px solid var(--ink)}
+.btn-ing{background:#fbe8c8}.actions{display:flex;gap:8px}
+.btn-clear{background:var(--pink);flex:1}.btn-serve{background:var(--mint);flex:2}
+.btn-start{background:var(--butter);width:100%;margin-top:10px}
+.feedback{min-height:22px;margin-top:8px;font-weight:700}
+.rise{transform-box:fill-box;transform-origin:bottom;animation:rise .45s ease-out both}
+.pour{animation:pour .5s ease-in both}
+.drop{animation:drop .5s cubic-bezier(.3,1.5,.6,1) both}
+.splash{animation:splash .45s .2s ease-out both}
+.bob{animation:bob 2s ease-in-out infinite alternate}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes pour{0%{transform:scaleY(0)}30%,70%{opacity:1;transform:scaleY(1)}100%{opacity:0}}
+@keyframes drop{from{transform:translateY(-120px)}}
+@keyframes splash{0%{opacity:0}30%{opacity:1}100%{opacity:0;transform:translate(var(--x),-22px)}}
+@keyframes bob{to{translate:0 3px}}
+.overlay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:#4a2f22b3}
+.overlay[hidden]{display:none}
+.popup{width:100%;max-width:320px;background:var(--card);border:6px solid var(--wood);border-radius:24px;padding:20px;text-align:center}
+.popup h2,.popup p{margin:0}
+.total{font-size:4rem;font-weight:700;line-height:1.3}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="game-container">
+  <h1>☕ Barista Rush</h1>
+  <div class="stats">
+    <span>Skor: <span id="score">0</span></span>
+    <span>Combo: <span id="combo">0</span>x</span>
+    <span>Masa: <span id="timeLeft">60</span>s</span>
+  </div>
+  <div class="timer-bar-bg"><div class="timer-bar-fill" id="orderBar"></div></div>
+  <div class="order-card" id="orderCard">
+    <div class="order-name" id="orderName">Tekan Mula!</div>
+    <div class="recipe-tags" id="recipeTags"></div>
+  </div>
+  <div class="stage">
+    <svg id="glass" viewBox="0 0 200 250" role="img" aria-label="Cawan minuman">
+      <defs><clipPath id="inside"><path d="M48 38H152L140 228Q139 232 134 232H66Q61 232 60 228Z"/></clipPath></defs>
+      <ellipse cx="100" cy="237" rx="62" ry="8" fill="#0003"/>
+      <g clip-path="url(#inside)" id="liquid"></g>
+      <path d="M45 34L57 229Q58 236 66 236H134Q142 236 143 229L155 34" fill="#ffffff30" stroke="#8fb8c4" stroke-width="3"/>
+      <ellipse cx="100" cy="34" rx="55" ry="6" fill="none" stroke="#8fb8c4" stroke-width="3"/>
+      <path d="M58 52L68 214" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+      <g id="fx"></g>
+    </svg>
+  </div>
+  <div class="cup-area" id="cupArea"><span>Cawan kosong...</span></div>
+  <div class="ingredients">
+    <button class="btn-ing" onclick="addIng('Espresso')">☕ Espresso</button>
+    <button class="btn-ing" onclick="addIng('Susu')">🥛 Susu</button>
+    <button class="btn-ing" onclick="addIng('Ais')">🧊 Ais</button>
+    <button class="btn-ing" onclick="addIng('Air')">💧 Air</button>
+    <button class="btn-ing" onclick="addIng('Sirap')">🍯 Sirap</button>
+    <button class="btn-ing" onclick="addIng('Matcha')">🍵 Matcha</button>
+  </div>
+  <div class="actions">
+    <button class="btn-clear" onclick="clearCup()">Buang</button>
+    <button class="btn-serve" onclick="serveOrder()">Serve!</button>
+  </div>
+  <button class="btn-start" id="startBtn" onclick="startGame()">Mula Shift</button>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+</div>
+<div class="overlay" id="endPopup" role="dialog" aria-modal="true" aria-labelledby="endTitle" hidden>
+  <div class="popup">
+    <h2 id="endTitle">Shift Tamat! ☕</h2>
+    <div class="total" id="finalScore">0</div>
+    <p>Jumlah mata</p>
+    <button class="btn-start" id="againBtn" onclick="startGame()">Main Lagi</button>
+  </div>
+</div>
+<script>
+const MENU = [
+  { name: "Iced Americano", recipe: ["Ais", "Air", "Espresso"] },
+  { name: "Hot Latte", recipe: ["Espresso", "Susu"] },
+  { name: "Iced Latte", recipe: ["Ais", "Susu", "Espresso"] },
+  { name: "Caramel Macchiato", recipe: ["Ais", "Sirap", "Susu", "Espresso"] },
+  { name: "Iced Matcha Latte", recipe: ["Ais", "Susu", "Matcha"] },
+  { name: "Hot Matcha", recipe: ["Matcha", "Susu"] },
+  { name: "Spanish Latte", recipe: ["Ais", "Sirap", "Susu", "Espresso"] }
+];
+const COLORS = { Espresso:"#4b2a1a", Susu:"#fffdf6", Air:"#bfe6f5", Sirap:"#e29a2d", Matcha:"#8fbf5a" };
+
+let score = 0, combo = 0, timeLeft = 60, currentOrder = null, cup = [];
+let isPlaying = false, gameTimer = null, orderTimer = null, orderTime = 100;
+
+// ---------- Bunyi (Web Audio) ----------
+let ac;
+function audio() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+  } catch (e) {}
+  return ac;
+}
+function tone(freq, delay, dur, type = "sine", vol = 0.08) {
+  if (!audio()) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(ac.destination);
+  o.start(t); o.stop(t + dur);
+}
+function pourSound() {
+  if (!audio()) return;
+  const t = ac.currentTime, len = Math.floor(ac.sampleRate * 0.45);
+  const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = "bandpass"; f.Q.value = 3; g.gain.value = 0.18;
+  f.frequency.setValueAtTime(500, t);
+  f.frequency.exponentialRampToValueAtTime(1600, t + 0.45);
+  s.connect(f).connect(g).connect(ac.destination);
+  s.start();
+}
+const iceSound = () => [2100, 2900, 2400].forEach((f, i) => tone(f, i * 0.07, 0.09, "triangle", 0.06));
+const dingSound = () => [660, 880, 1320].forEach((f, i) => tone(f, i * 0.09, 0.35));
+
+// ---------- Lukisan cawan ----------
+function iceCube(x, y, cls) {
+  return `<g class="${cls}"><g class="bob"><rect x="${x}" y="${y}" width="25" height="25" rx="6" fill="#e3f6ffcc" stroke="#7fb6cf" stroke-width="2"/><path d="M${x+5} ${y+11}v-5h6" stroke="#fff" stroke-width="3" fill="none"/></g></g>`;
+}
+function drawGlass(added) {
+  const liquids = cup.filter(i => i !== "Ais");
+  const ice = cup.length - liquids.length;
+  const h = Math.min(42, 180 / (liquids.length || 1));
+  let html = liquids.map((n, i) => {
+    const y = 232 - h * (i + 1);
+    const cls = added && added !== "Ais" && i === liquids.length - 1 ? "rise" : "";
+    return `<g class="${cls}"><rect x="40" y="${y}" width="120" height="${h + 1}" fill="${COLORS[n]}"/><rect x="40" y="${y}" width="120" height="3" fill="#fff6"/></g>`;
+  }).join("");
+  const top = 232 - h * liquids.length;
+  for (let i = 0; i < Math.min(ice, 9); i++) {
+    const y = Math.min(204, top - 14) - Math.floor(i / 3) * 22 + (i % 2) * 5;
+    html += iceCube(62 + (i % 3) * 26, y, added === "Ais" && i === ice - 1 ? "drop" : "");
+  }
+  document.getElementById("liquid").innerHTML = html;
+
+  let fx = "";
+  if (added) {
+    const color = COLORS[added] || "#bfe6f5";
+    if (added !== "Ais") fx += `<rect class="pour" style="transform-origin:100px 0" x="96" y="0" width="8" height="${top}" rx="4" fill="${color}" stroke="#0002"/>`;
+    const sy = Math.max(45, Math.min(top, 225));
+    [-28, -12, 14, 30].forEach(x => fx += `<circle class="splash" style="--x:${x}px" cx="100" cy="${sy}" r="4" fill="${color}" stroke="#0003"/>`);
+  }
+  document.getElementById("fx").innerHTML = fx;
+}
+
+// ---------- Logik permainan ----------
+function startGame() {
+  audio();
+  document.getElementById("endPopup").hidden = true;
+  score = 0; combo = 0; timeLeft = 60; isPlaying = true;
+  document.getElementById("startBtn").style.display = "none";
+  document.getElementById("feedback").textContent = "";
+  updateStats();
+  nextOrder();
+  gameTimer = setInterval(() => {
+    timeLeft--;
+    updateStats();
+    if (timeLeft <= 0) endGame();
+  }, 1000);
+}
+function nextOrder() {
+  cup = [];
+  renderCup();
+  currentOrder = MENU[Math.floor(Math.random() * MENU.length)];
+  document.getElementById("orderName").textContent = currentOrder.name;
+  document.getElementById("recipeTags").innerHTML = currentOrder.recipe.map(r => `<span class="tag">${r}</span>`).join("");
+  clearInterval(orderTimer);
+  orderTime = 100;
+  orderTimer = setInterval(() => {
+    orderTime -= 1.5;
+    const bar = document.getElementById("orderBar");
+    bar.style.width = Math.max(0, orderTime) + "%";
+    bar.style.background = orderTime > 40 ? "#52b788" : orderTime > 20 ? "#f4a261" : "#e76f51";
+    if (orderTime <= 0) {
+      combo = 0;
+      showFeedback("Pelanggan blah! Lambat sangat 😅", "#b3412a");
+      updateStats();
+      nextOrder();
+    }
+  }, 120);
+}
+function addIng(item) {
+  if (!isPlaying) return;
+  cup.push(item);
+  renderCup(item);
+  item === "Ais" ? iceSound() : pourSound();
+}
+function clearCup() {
+  if (!isPlaying) return;
+  cup = [];
+  renderCup();
+}
+function renderCup(added) {
+  document.getElementById("cupArea").innerHTML = cup.length
+    ? cup.map(i => `<span class="cup-item">${i}</span>`).join("")
+    : "<span>Cawan kosong...</span>";
+  drawGlass(added);
+}
+function serveOrder() {
+  if (!isPlaying || !currentOrder) return;
+  const isMatch = cup.length === currentOrder.recipe.length &&
+    cup.every((val, idx) => val === currentOrder.recipe[idx]);
+  if (isMatch) {
+    combo++;
+    const points = 10 + combo * 2;
+    score += points;
+    showFeedback(`Padu! +${points} mata 🔥`, "#24734e");
+    dingSound();
+  } else {
+    combo = 0;
+    showFeedback("Salah resepi / susunan! ❌", "#b3412a");
+    tone(160, 0, 0.25, "triangle");
+  }
+  updateStats();
+  nextOrder();
+}
+function showFeedback(msg, color) {
+  const fb = document.getElementById("feedback");
+  fb.textContent = msg;
+  fb.style.color = color;
+}
+function updateStats() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("combo").textContent = combo;
+  document.getElementById("timeLeft").textContent = timeLeft;
+}
+function endGame() {
+  isPlaying = false;
+  clearInterval(gameTimer);
+  clearInterval(orderTimer);
+  document.getElementById("orderName").textContent = `Shift Tamat! Skor: ${score}`;
+  document.getElementById("recipeTags").innerHTML = "";
+  document.getElementById("startBtn").textContent = "Main Lagi";
+  document.getElementById("startBtn").style.display = "block";
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("endPopup").hidden = false;
+  document.getElementById("againBtn").focus();
+}
+</script>
+</body>
+</html>
