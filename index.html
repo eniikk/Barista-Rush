@@ -2,101 +2,199 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Barista Rush ☕</title>
-<meta name="claude:search" content="Barista Rush is a timed 2D cafe game in Malay where you build drink orders in the right order. A glass fills with liquid layers and ice on a wooden counter, with pastel colours and sound effects.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Barista Rush 3D ☕</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--wall:#cfe5da;--stripe:#c3ddd0;--card:#fff8ec;--ink:#4a2f22;--wood:#b9804f;--wood2:#9c673b;--pink:#f6c1b8;--butter:#ffe2a0;--mint:#9fd8b5;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);box-sizing:border-box}
-*{box-sizing:border-box;font-family:Fredoka,system-ui,sans-serif}
-body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:10px;color:var(--ink);background:repeating-linear-gradient(90deg,var(--wall) 0 34px,var(--stripe) 34px 68px)}
-.game-container{width:100%;max-width:420px;background:var(--card);border:6px solid var(--wood);border-radius:28px;padding:14px;text-align:center;box-shadow:0 10px 0 var(--wood2)}
-h1{margin:0 auto 8px;font-size:1.5rem;background:var(--pink);border-radius:50px;width:max-content;padding:2px 22px}
-.stats{display:flex;justify-content:space-between;background:var(--butter);padding:6px 16px;border-radius:12px;font-weight:700;margin-bottom:8px}
-.timer-bar-bg{height:10px;background:#ead9c4;border-radius:5px;overflow:hidden;margin-bottom:8px}
-.timer-bar-fill{height:100%;width:100%;background:#52b788;transition:width .1s linear,background .3s}
-.order-card{border:2px dashed var(--wood);border-radius:14px;padding:8px}
-.order-name{font-size:1.2rem;font-weight:700}
-.recipe-tags,.cup-area{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
-.tag,.cup-item{background:#f1dfc6;border-radius:8px;padding:2px 8px;font-size:.82rem}
-.stage{position:relative;margin:8px 0;border-radius:14px;overflow:hidden;background:linear-gradient(#fde9df 0 76%,transparent 76%),repeating-linear-gradient(90deg,transparent 0 78px,#7d4f2c 78px 80px),repeating-linear-gradient(177deg,var(--wood) 0 7px,var(--wood2) 7px 9px)}
-#glass{display:block;height:210px;margin:auto}
-.cup-area{min-height:24px;margin-bottom:8px}
-.ingredients{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
-button{border:0;border-radius:14px;padding:10px 4px;font-size:.95rem;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 #0003;touch-action:manipulation}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
-button:focus-visible{outline:3px solid var(--ink)}
-.btn-ing{background:#fbe8c8}.actions{display:flex;gap:8px}
-.btn-clear{background:var(--pink);flex:1}.btn-serve{background:var(--mint);flex:2}
-.btn-start{background:var(--butter);width:100%;margin-top:10px}
-.feedback{min-height:22px;margin-top:8px;font-weight:700}
-.rise{transform-box:fill-box;transform-origin:bottom;animation:rise .45s ease-out both}
-.pour{animation:pour .5s ease-in both}
-.drop{animation:drop .5s cubic-bezier(.3,1.5,.6,1) both}
-.splash{animation:splash .45s .2s ease-out both}
-.bob{animation:bob 2s ease-in-out infinite alternate}
-@keyframes rise{from{transform:scaleY(0)}}
-@keyframes pour{0%{transform:scaleY(0)}30%,70%{opacity:1;transform:scaleY(1)}100%{opacity:0}}
-@keyframes drop{from{transform:translateY(-120px)}}
-@keyframes splash{0%{opacity:0}30%{opacity:1}100%{opacity:0;transform:translate(var(--x),-22px)}}
-@keyframes bob{to{translate:0 3px}}
-.overlay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:#4a2f22b3}
-.overlay[hidden]{display:none}
-.popup{width:100%;max-width:320px;background:var(--card);border:6px solid var(--wood);border-radius:24px;padding:20px;text-align:center}
-.popup h2,.popup p{margin:0}
-.total{font-size:4rem;font-weight:700;line-height:1.3}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+  * { box-sizing: border-box; font-family: 'Fredoka', system-ui, sans-serif; user-select: none; }
+  body { margin: 0; overflow: hidden; background: #2b1d14; color: #4a2f22; }
+  #canvas-container { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; }
+
+  /* HUD Overlay */
+  .hud {
+    position: fixed; inset: 0; z-index: 10; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between; padding: 12px;
+  }
+  .top-bar {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+  .stats-pill {
+    pointer-events: auto;
+    background: rgba(255, 248, 236, 0.92);
+    border: 3px solid #9c673b; border-radius: 16px;
+    padding: 8px 14px; font-weight: 700; font-size: 0.95rem;
+    box-shadow: 0 4px 0 #7d4f2c;
+    display: flex; gap: 14px;
+  }
+  .station-labels {
+    display: flex; justify-content: space-between; width: 100%;
+    position: fixed; top: 68px; left: 0; padding: 0 18px; pointer-events: none;
+  }
+  .zone-badge {
+    background: rgba(74, 47, 34, 0.78); color: #fff8ec;
+    padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  /* Order Ticket (Right side / top) */
+  .order-card {
+    pointer-events: auto;
+    background: #fff8ec; border: 3px dashed #9c673b; border-radius: 16px;
+    padding: 10px 14px; min-width: 195px; max-width: 240px;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.2); text-align: center;
+  }
+  .order-type {
+    display: inline-block; padding: 2px 10px; border-radius: 10px;
+    font-size: 0.72rem; font-weight: 700; margin-bottom: 4px;
+    background: #ffe2a0; color: #4a2f22;
+  }
+  .order-type.delivery { background: #52b788; color: #fff; }
+  .order-name { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+  .recipe-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-bottom: 6px; }
+  .tag { background: #f1dfc6; border-radius: 6px; padding: 2px 7px; font-size: 0.75rem; font-weight: 600; }
+  .timer-bg { height: 7px; background: #ead9c4; border-radius: 4px; overflow: hidden; }
+  .timer-fill { height: 100%; width: 100%; background: #52b788; transition: width 0.1s linear; }
+
+  /* Bottom Controls */
+  .bottom-panel {
+    pointer-events: auto;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .cup-status {
+    background: rgba(255, 248, 236, 0.92); border: 2px solid #9c673b;
+    padding: 4px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
+  }
+  .controls-row {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 720px; width: 100%;
+  }
+  button {
+    border: none; border-radius: 14px; padding: 10px 14px;
+    font-size: 0.9rem; font-weight: 700; color: #4a2f22;
+    cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.28);
+    transition: transform 0.08s; touch-action: manipulation;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.28); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-ing { background: #fbe8c8; }
+  .btn-receive { background: #ffe2a0; border: 2px solid #b9804f; }
+  .btn-clear { background: #f6c1b8; }
+  .btn-pack { background: #90e0ef; }
+  .btn-serve { background: #9fd8b5; }
+  .feedback {
+    min-height: 22px; font-weight: 700; font-size: 0.95rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.45); color: #fff;
+  }
+
+  /* Overlay Start / End */
+  .overlay {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(43, 29, 20, 0.72);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay[hidden] { display: none; }
+  .popup {
+    background: #fff8ec; border: 6px solid #9c673b; border-radius: 24px;
+    padding: 24px; text-align: center; max-width: 340px; width: 100%;
+    box-shadow: 0 10px 0 #7d4f2c;
+  }
+  .popup h1 { margin: 0 0 8px; font-size: 1.8rem; }
+  .popup p { margin: 0 0 16px; font-size: 0.95rem; color: #6e4b3a; }
+  .btn-start { background: #9fd8b5; font-size: 1.1rem; padding: 12px 28px; width: 100%; }
 </style>
 </head>
 <body>
-<div class="game-container">
-  <h1>☕ Barista Rush</h1>
-  <div class="stats">
-    <span>Skor: <span id="score">0</span></span>
-    <span>Combo: <span id="combo">0</span>x</span>
-    <span>Masa: <span id="timeLeft">60</span>s</span>
+
+<div id="canvas-container"></div>
+
+<div class="hud">
+  <div class="top-bar">
+    <div class="stats-pill">
+      <span>⭐ <span id="score">0</span></span>
+      <span>🔥 <span id="combo">0</span>x</span>
+      <span>⏱️ <span id="timeLeft">60</span>s</span>
+    </div>
+
+    <div class="order-card" id="orderCard">
+      <div class="order-type" id="orderType">CASHIER</div>
+      <div class="order-name" id="orderName">Tiada Order</div>
+      <div class="recipe-tags" id="recipeTags"></div>
+      <div class="timer-bg"><div class="timer-fill" id="orderBar"></div></div>
+    </div>
   </div>
-  <div class="timer-bar-bg"><div class="timer-bar-fill" id="orderBar"></div></div>
-  <div class="order-card" id="orderCard">
-    <div class="order-name" id="orderName">Tekan Mula!</div>
-    <div class="recipe-tags" id="recipeTags"></div>
+
+  <div class="station-labels">
+    <div class="zone-badge">⬅️ SERVE / PICKUP</div>
+    <div class="zone-badge">☕ ESPRESSO BAR</div>
+    <div class="zone-badge">CASHIER (ORDER) ➡️</div>
   </div>
-  <div class="stage">
-    <svg id="glass" viewBox="0 0 200 250" role="img" aria-label="Cawan minuman">
-      <defs><clipPath id="inside"><path d="M48 38H152L140 228Q139 232 134 232H66Q61 232 60 228Z"/></clipPath></defs>
-      <ellipse cx="100" cy="237" rx="62" ry="8" fill="#0003"/>
-      <g clip-path="url(#inside)" id="liquid"></g>
-      <path d="M45 34L57 229Q58 236 66 236H134Q142 236 143 229L155 34" fill="#ffffff30" stroke="#8fb8c4" stroke-width="3"/>
-      <ellipse cx="100" cy="34" rx="55" ry="6" fill="none" stroke="#8fb8c4" stroke-width="3"/>
-      <path d="M58 52L68 214" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>
-      <g id="fx"></g>
-    </svg>
+
+  <div class="bottom-panel">
+    <div class="feedback" id="feedback"></div>
+    <div class="cup-status" id="cupStatus">Cawan kosong...</div>
+
+    <div class="controls-row">
+      <button class="btn-ing" onclick="addIng('Espresso')">☕ Espresso</button>
+      <button class="btn-ing" onclick="addIng('Susu')">🥛 Susu</button>
+      <button class="btn-ing" onclick="addIng('Ais')">🧊 Ais</button>
+      <button class="btn-ing" onclick="addIng('Air')">💧 Air</button>
+      <button class="btn-ing" onclick="addIng('Sirap')">🍯 Sirap</button>
+      <button class="btn-ing" onclick="addIng('Matcha')">🍵 Matcha</button>
+    </div>
+
+    <div class="controls-row">
+      <button class="btn-clear" onclick="clearCup()">🗑️ Buang</button>
+      <button class="btn-pack" id="packBtn" onclick="packDelivery()" style="display:none;">🛍️ Bungkus</button>
+      <button class="btn-serve" id="serveBtn" onclick="serveOrder()">⬅️ Serve!</button>
+      <button class="btn-receive" id="receiveBtn" onclick="receiveOrder()">🔔 Terima Order ➡️</button>
+    </div>
   </div>
-  <div class="cup-area" id="cupArea"><span>Cawan kosong...</span></div>
-  <div class="ingredients">
-    <button class="btn-ing" onclick="addIng('Espresso')">☕ Espresso</button>
-    <button class="btn-ing" onclick="addIng('Susu')">🥛 Susu</button>
-    <button class="btn-ing" onclick="addIng('Ais')">🧊 Ais</button>
-    <button class="btn-ing" onclick="addIng('Air')">💧 Air</button>
-    <button class="btn-ing" onclick="addIng('Sirap')">🍯 Sirap</button>
-    <button class="btn-ing" onclick="addIng('Matcha')">🍵 Matcha</button>
-  </div>
-  <div class="actions">
-    <button class="btn-clear" onclick="clearCup()">Buang</button>
-    <button class="btn-serve" onclick="serveOrder()">Serve!</button>
-  </div>
-  <button class="btn-start" id="startBtn" onclick="startGame()">Mula Shift</button>
-  <div class="feedback" id="feedback" aria-live="polite"></div>
 </div>
-<div class="overlay" id="endPopup" role="dialog" aria-modal="true" aria-labelledby="endTitle" hidden>
+
+<div class="overlay" id="startOverlay">
   <div class="popup">
-    <h2 id="endTitle">Shift Tamat! ☕</h2>
-    <div class="total" id="finalScore">0</div>
-    <p>Jumlah mata</p>
-    <button class="btn-start" id="againBtn" onclick="startGame()">Main Lagi</button>
+    <h1>☕ Barista Rush 3D</h1>
+    <p>1. Tekan <b>Terima Order</b> di Cashier (kanan).<br>2. Bancuh ikut urutan di Mesin Espresso (tengah).<br>3. Bungkus (jika Delivery) & tekan <b>Serve</b> ke kiri!</p>
+    <button class="btn-start" onclick="startGame()">Mula Shift</button>
   </div>
 </div>
+
+<div class="overlay" id="endOverlay" hidden>
+  <div class="popup">
+    <h1>Shift Tamat! ☕</h1>
+    <p style="font-size:2.8rem; font-weight:700; color:#4a2f22; margin:8px 0;" id="finalScore">0</p>
+    <p>Jumlah mata berjaya dikumpul</p>
+    <button class="btn-start" onclick="startGame()">Main Lagi</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+// ================= AUDIO (Web Audio API) =================
+let ac;
+function getAudio() {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function playTone(freq, delay, dur, type='sine', vol=0.08) {
+  try {
+    const a = getAudio(), t = a.currentTime + delay;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(a.destination);
+    o.start(t); o.stop(t + dur);
+  } catch(e){}
+}
+const sfxPour = () => playTone(320, 0, 0.16, 'triangle', 0.09);
+const sfxIce = () => { playTone(2100, 0, 0.07, 'triangle', 0.06); playTone(2600, 0.05, 0.08, 'triangle', 0.05); };
+const sfxBell = () => { playTone(880, 0, 0.25, 'sine', 0.08); playTone(1174, 0.08, 0.35, 'sine', 0.08); };
+const sfxPack = () => { playTone(520, 0, 0.1, 'square', 0.05); playTone(680, 0.07, 0.12, 'triangle', 0.06); };
+const sfxDing = () => [660, 880, 1320].forEach((f,i) => playTone(f, i*0.07, 0.3, 'sine', 0.09));
+const sfxWrong = () => playTone(150, 0, 0.25, 'sawtooth', 0.07);
+
+// ================= GAME DATA =================
 const MENU = [
   { name: "Iced Americano", recipe: ["Ais", "Air", "Espresso"] },
   { name: "Hot Latte", recipe: ["Espresso", "Susu"] },
@@ -106,166 +204,436 @@ const MENU = [
   { name: "Hot Matcha", recipe: ["Matcha", "Susu"] },
   { name: "Spanish Latte", recipe: ["Ais", "Sirap", "Susu", "Espresso"] }
 ];
-const COLORS = { Espresso:"#4b2a1a", Susu:"#fffdf6", Air:"#bfe6f5", Sirap:"#e29a2d", Matcha:"#8fbf5a" };
+const ING_COLORS = {
+  Espresso: 0x4b2a1a,
+  Susu: 0xfffdf6,
+  Air: 0xbfe6f5,
+  Sirap: 0xe29a2d,
+  Matcha: 0x8fbf5a
+};
 
-let score = 0, combo = 0, timeLeft = 60, currentOrder = null, cup = [];
-let isPlaying = false, gameTimer = null, orderTimer = null, orderTime = 100;
+let score = 0, combo = 0, timeLeft = 60;
+let isPlaying = false, gameTimer = null, orderTimer = null;
+let orderTime = 100;
+let incomingOrder = null;
+let activeOrder = null;
+let isPacked = false;
+let cup = [];
 
-// ---------- Bunyi (Web Audio) ----------
-let ac;
-function audio() {
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === "suspended") ac.resume();
-  } catch (e) {}
-  return ac;
-}
-function tone(freq, delay, dur, type = "sine", vol = 0.08) {
-  if (!audio()) return;
-  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.value = freq;
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(ac.destination);
-  o.start(t); o.stop(t + dur);
-}
-function pourSound() {
-  if (!audio()) return;
-  const t = ac.currentTime, len = Math.floor(ac.sampleRate * 0.45);
-  const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
-  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = buf; f.type = "bandpass"; f.Q.value = 3; g.gain.value = 0.18;
-  f.frequency.setValueAtTime(500, t);
-  f.frequency.exponentialRampToValueAtTime(1600, t + 0.45);
-  s.connect(f).connect(g).connect(ac.destination);
-  s.start();
-}
-const iceSound = () => [2100, 2900, 2400].forEach((f, i) => tone(f, i * 0.07, 0.09, "triangle", 0.06));
-const dingSound = () => [660, 880, 1320].forEach((f, i) => tone(f, i * 0.09, 0.35));
+// ================= THREE.JS 3D CAFE SCENE =================
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xd7e8de);
+scene.fog = new THREE.Fog(0xd7e8de, 12, 24);
 
-// ---------- Lukisan cawan ----------
-function iceCube(x, y, cls) {
-  return `<g class="${cls}"><g class="bob"><rect x="${x}" y="${y}" width="25" height="25" rx="6" fill="#e3f6ffcc" stroke="#7fb6cf" stroke-width="2"/><path d="M${x+5} ${y+11}v-5h6" stroke="#fff" stroke-width="3" fill="none"/></g></g>`;
-}
-function drawGlass(added) {
-  const liquids = cup.filter(i => i !== "Ais");
-  const ice = cup.length - liquids.length;
-  const h = Math.min(42, 180 / (liquids.length || 1));
-  let html = liquids.map((n, i) => {
-    const y = 232 - h * (i + 1);
-    const cls = added && added !== "Ais" && i === liquids.length - 1 ? "rise" : "";
-    return `<g class="${cls}"><rect x="40" y="${y}" width="120" height="${h + 1}" fill="${COLORS[n]}"/><rect x="40" y="${y}" width="120" height="3" fill="#fff6"/></g>`;
-  }).join("");
-  const top = 232 - h * liquids.length;
-  for (let i = 0; i < Math.min(ice, 9); i++) {
-    const y = Math.min(204, top - 14) - Math.floor(i / 3) * 22 + (i % 2) * 5;
-    html += iceCube(62 + (i % 3) * 26, y, added === "Ais" && i === ice - 1 ? "drop" : "");
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 3.3, 8.2);
+camera.lookAt(0, 1.3, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+// Lights
+const hemiLight = new THREE.HemisphereLight(0xfff5e4, 0x8d6e63, 0.9);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xfff0d4, 0.9);
+dirLight.position.set(4, 8, 6);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 1024;
+dirLight.shadow.mapSize.height = 1024;
+scene.add(dirLight);
+
+// Cafe Back Wall & Counter
+const wall = new THREE.Mesh(
+  new THREE.BoxGeometry(20, 9, 0.4),
+  new THREE.MeshStandardMaterial({ color: 0xfde9df, roughness: 0.9 })
+);
+wall.position.set(0, 3.5, -2.6);
+wall.receiveShadow = true;
+scene.add(wall);
+
+const shelf = new THREE.Mesh(
+  new THREE.BoxGeometry(10, 0.18, 0.8),
+  new THREE.MeshStandardMaterial({ color: 0x9c673b, roughness: 0.7 })
+);
+shelf.position.set(0, 3.5, -2.1);
+shelf.castShadow = true;
+scene.add(shelf);
+
+// Decorative jars on shelf
+[0x4b2a1a, 0x8fbf5a, 0xe29a2d, 0xf6c1b8, 0xffe2a0].forEach((c, idx) => {
+  const jar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.22, 0.55, 16),
+    new THREE.MeshStandardMaterial({ color: c, roughness: 0.4 })
+  );
+  jar.position.set(-2.4 + idx * 1.2, 3.85, -2.1);
+  jar.castShadow = true;
+  scene.add(jar);
+});
+
+// Wooden Cafe Counter (Main Table)
+const counter = new THREE.Mesh(
+  new THREE.BoxGeometry(12.5, 1.4, 3.2),
+  new THREE.MeshStandardMaterial({ color: 0xb9804f, roughness: 0.75 })
+);
+counter.position.set(0, 0.2, 0);
+counter.receiveShadow = true;
+scene.add(counter);
+
+const counterTop = new THREE.Mesh(
+  new THREE.BoxGeometry(12.8, 0.18, 3.5),
+  new THREE.MeshStandardMaterial({ color: 0x9c673b, roughness: 0.55 })
+);
+counterTop.position.set(0, 0.95, 0);
+counterTop.receiveShadow = true;
+scene.add(counterTop);
+
+// ===== LEFT ZONE: SERVE / PICKUP MAT =====
+const serveMat = new THREE.Mesh(
+  new THREE.BoxGeometry(2.2, 0.04, 1.6),
+  new THREE.MeshStandardMaterial({ color: 0x9fd8b5, roughness: 0.8 })
+);
+serveMat.position.set(-3.8, 1.06, 0.2);
+serveMat.receiveShadow = true;
+scene.add(serveMat);
+
+// ===== CENTER: ESPRESSO MACHINE (Background) =====
+const machineGroup = new THREE.Group();
+const mBody = new THREE.Mesh(
+  new THREE.BoxGeometry(2.4, 1.7, 1.3),
+  new THREE.MeshStandardMaterial({ color: 0x3b3533, metalness: 0.45, roughness: 0.35 })
+);
+mBody.position.y = 0.85;
+mBody.castShadow = true;
+machineGroup.add(mBody);
+
+const mTrim = new THREE.Mesh(
+  new THREE.BoxGeometry(2.5, 0.25, 1.36),
+  new THREE.MeshStandardMaterial({ color: 0xd4a373, metalness: 0.5, roughness: 0.3 })
+);
+mTrim.position.y = 1.65;
+machineGroup.add(mTrim);
+
+const mHead = new THREE.Mesh(
+  new THREE.BoxGeometry(1.1, 0.35, 0.6),
+  new THREE.MeshStandardMaterial({ color: 0xc0c5c9, metalness: 0.8, roughness: 0.2 })
+);
+mHead.position.set(0, 1.05, 0.72);
+machineGroup.add(mHead);
+
+const dripTray = new THREE.Mesh(
+  new THREE.BoxGeometry(2.2, 0.14, 0.65),
+  new THREE.MeshStandardMaterial({ color: 0x999ea2, metalness: 0.7, roughness: 0.3 })
+);
+dripTray.position.set(0, 0.07, 0.85);
+machineGroup.add(dripTray);
+
+machineGroup.position.set(0, 1.04, -0.95);
+scene.add(machineGroup);
+
+// ===== RIGHT ZONE: CASHIER POS TERMINAL =====
+const posGroup = new THREE.Group();
+const posStand = new THREE.Mesh(
+  new THREE.BoxGeometry(0.3, 0.5, 0.3),
+  new THREE.MeshStandardMaterial({ color: 0x444444, roughness: 0.5 })
+);
+posStand.position.y = 0.25;
+posGroup.add(posStand);
+
+const posScreen = new THREE.Mesh(
+  new THREE.BoxGeometry(1.35, 0.9, 0.12),
+  new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.3 })
+);
+posScreen.position.set(0, 0.75, 0.08);
+posScreen.rotation.x = -0.22;
+posGroup.add(posScreen);
+
+const screenFace = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.2, 0.74),
+  new THREE.MeshBasicMaterial({ color: 0xffe2a0 })
+);
+screenFace.position.set(0, 0.75, 0.145);
+screenFace.rotation.x = -0.22;
+posGroup.add(screenFace);
+
+posGroup.position.set(3.8, 1.04, -0.2);
+posGroup.rotation.y = -0.35;
+scene.add(posGroup);
+
+// ===== PLAYER'S 3D CUP =====
+const cupGroup = new THREE.Group();
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, transparent: true, opacity: 0.32,
+  roughness: 0.1, metalness: 0.05, side: THREE.DoubleSide
+});
+const glassMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.44, 1.5, 28, 1, true), glassMat);
+glassMesh.position.y = 0.75;
+cupGroup.add(glassMesh);
+
+const glassBase = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.08, 28), glassMat);
+glassBase.position.y = 0.04;
+cupGroup.add(glassBase);
+
+const liquidGroup = new THREE.Group();
+cupGroup.add(liquidGroup);
+
+// Delivery Lid & Paper Bag
+const lidMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.6, 0.58, 0.14, 24),
+  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+);
+lidMesh.position.y = 1.54;
+lidMesh.visible = false;
+cupGroup.add(lidMesh);
+
+const bagMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(1.35, 1.65, 1.1),
+  new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.9 })
+);
+bagMesh.position.y = 0.82;
+bagMesh.visible = false;
+cupGroup.add(bagMesh);
+
+cupGroup.position.set(0, 1.04, 0.55);
+scene.add(cupGroup);
+
+// Animation state
+let cupTargetX = 0;
+let cupBounce = 0;
+let cupShake = 0;
+let servingAnim = false;
+
+function rebuildCup3D() {
+  while (liquidGroup.children.length > 0) liquidGroup.remove(liquidGroup.children[0]);
+  const liquids = cup.filter(i => i !== 'Ais');
+  const iceCount = cup.filter(i => i === 'Ais').length;
+  const layerH = Math.min(0.32, 1.25 / Math.max(liquids.length, 1));
+
+  liquids.forEach((item, i) => {
+    const rBot = 0.43 + (i * layerH) * 0.07;
+    const rTop = 0.43 + ((i + 1) * layerH) * 0.07;
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(rTop, rBot, layerH, 24),
+      new THREE.MeshStandardMaterial({ color: ING_COLORS[item], roughness: 0.25 })
+    );
+    mesh.position.y = 0.08 + i * layerH + layerH / 2;
+    liquidGroup.add(mesh);
+  });
+
+  const topY = 0.18 + liquids.length * layerH;
+  const iceMat = new THREE.MeshStandardMaterial({
+    color: 0xe3f6ff, transparent: true, opacity: 0.72, roughness: 0.1
+  });
+  for (let i = 0; i < Math.min(iceCount, 6); i++) {
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), iceMat);
+    const angle = i * 1.1;
+    cube.position.set(Math.cos(angle) * 0.2, Math.min(1.25, topY + (i > 2 ? 0.18 : 0)), Math.sin(angle) * 0.2);
+    cube.rotation.set(i * 0.3, i * 0.5, i * 0.2);
+    liquidGroup.add(cube);
   }
-  document.getElementById("liquid").innerHTML = html;
-
-  let fx = "";
-  if (added) {
-    const color = COLORS[added] || "#bfe6f5";
-    if (added !== "Ais") fx += `<rect class="pour" style="transform-origin:100px 0" x="96" y="0" width="8" height="${top}" rx="4" fill="${color}" stroke="#0002"/>`;
-    const sy = Math.max(45, Math.min(top, 225));
-    [-28, -12, 14, 30].forEach(x => fx += `<circle class="splash" style="--x:${x}px" cx="100" cy="${sy}" r="4" fill="${color}" stroke="#0003"/>`);
-  }
-  document.getElementById("fx").innerHTML = fx;
 }
 
-// ---------- Logik permainan ----------
+// Render loop
+function animate() {
+  requestAnimationFrame(animate);
+
+  // Smooth cup X movement (center -> left when serving)
+  cupGroup.position.x += (cupTargetX - cupGroup.position.x) * 0.14;
+  if (servingAnim && Math.abs(cupGroup.position.x - (-3.8)) < 0.1) {
+    servingAnim = false;
+    setTimeout(() => {
+      cupTargetX = 0;
+      cupGroup.position.x = 0;
+      lidMesh.visible = false;
+      bagMesh.visible = false;
+      rebuildCup3D();
+    }, 350);
+  }
+
+  // Bounce & Shake
+  cupBounce *= 0.85;
+  cupGroup.position.y = 1.04 + cupBounce;
+  if (cupShake > 0.01) {
+    cupGroup.rotation.z = Math.sin(Date.now() * 0.05) * cupShake;
+    cupShake *= 0.88;
+  } else {
+    cupGroup.rotation.z = 0;
+  }
+
+  // Cashier screen blink when order waiting
+  if (incomingOrder && !activeOrder) {
+    screenFace.material.color.setHex(Math.floor(Date.now() / 300) % 2 === 0 ? 0x52b788 : 0xffe2a0);
+  } else {
+    screenFace.material.color.setHex(0xffe2a0);
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ================= GAME LOGIC =================
 function startGame() {
-  audio();
-  document.getElementById("endPopup").hidden = true;
-  score = 0; combo = 0; timeLeft = 60; isPlaying = true;
-  document.getElementById("startBtn").style.display = "none";
-  document.getElementById("feedback").textContent = "";
-  updateStats();
-  nextOrder();
+  getAudio();
+  document.getElementById('startOverlay').hidden = true;
+  document.getElementById('endOverlay').hidden = true;
+  score = 0; combo = 0; timeLeft = 60;
+  isPlaying = true;
+  cup = []; activeOrder = null; incomingOrder = null; isPacked = false;
+  lidMesh.visible = false; bagMesh.visible = false;
+  cupTargetX = 0;
+  rebuildCup3D();
+  updateHUD();
+  spawnIncomingOrder();
+
+  clearInterval(gameTimer);
   gameTimer = setInterval(() => {
     timeLeft--;
-    updateStats();
+    updateHUD();
     if (timeLeft <= 0) endGame();
   }, 1000);
 }
-function nextOrder() {
+
+function spawnIncomingOrder() {
+  const base = MENU[Math.floor(Math.random() * MENU.length)];
+  const isDelivery = Math.random() < 0.4;
+  incomingOrder = { ...base, isDelivery };
+  activeOrder = null;
+  isPacked = false;
   cup = [];
-  renderCup();
-  currentOrder = MENU[Math.floor(Math.random() * MENU.length)];
-  document.getElementById("orderName").textContent = currentOrder.name;
-  document.getElementById("recipeTags").innerHTML = currentOrder.recipe.map(r => `<span class="tag">${r}</span>`).join("");
+  rebuildCup3D();
+  document.getElementById('packBtn').style.display = 'none';
+  document.getElementById('receiveBtn').disabled = false;
+  document.getElementById('orderType').textContent = isDelivery ? '🛵 DELIVERY (CASHIER)' : '🚶 WALK-IN (CASHIER)';
+  document.getElementById('orderType').className = isDelivery ? 'order-type delivery' : 'order-type';
+  document.getElementById('orderName').textContent = 'Order Baru! Tekan Terima';
+  document.getElementById('recipeTags').innerHTML = '';
+  document.getElementById('cupStatus').textContent = 'Terima order dulu di Cashier ➡️';
   clearInterval(orderTimer);
+  document.getElementById('orderBar').style.width = '100%';
+}
+
+function receiveOrder() {
+  if (!isPlaying || !incomingOrder || activeOrder) return;
+  sfxBell();
+  activeOrder = incomingOrder;
+  incomingOrder = null;
+  document.getElementById('receiveBtn').disabled = true;
+  document.getElementById('orderType').textContent = activeOrder.isDelivery ? '🛵 DELIVERY' : '🚶 WALK-IN';
+  document.getElementById('orderName').textContent = activeOrder.name;
+  document.getElementById('recipeTags').innerHTML = activeOrder.recipe.map(r => `<span class="tag">${r}</span>`).join('');
+  document.getElementById('cupStatus').textContent = 'Cawan kosong...';
+  if (activeOrder.isDelivery) {
+    document.getElementById('packBtn').style.display = 'inline-block';
+  }
+
   orderTime = 100;
+  clearInterval(orderTimer);
+  const speed = activeOrder.isDelivery ? 1.1 : 1.45;
   orderTimer = setInterval(() => {
-    orderTime -= 1.5;
-    const bar = document.getElementById("orderBar");
-    bar.style.width = Math.max(0, orderTime) + "%";
-    bar.style.background = orderTime > 40 ? "#52b788" : orderTime > 20 ? "#f4a261" : "#e76f51";
+    orderTime -= speed;
+    const bar = document.getElementById('orderBar');
+    bar.style.width = Math.max(0, orderTime) + '%';
+    bar.style.background = orderTime > 40 ? '#52b788' : orderTime > 20 ? '#f4a261' : '#e76f51';
     if (orderTime <= 0) {
       combo = 0;
-      showFeedback("Pelanggan blah! Lambat sangat 😅", "#b3412a");
-      updateStats();
-      nextOrder();
+      sfxWrong();
+      showFeedback('Pelanggan blah! Lambat sangat 😅', '#ff8b7b');
+      updateHUD();
+      spawnIncomingOrder();
     }
-  }, 120);
+  }, 150);
 }
+
 function addIng(item) {
-  if (!isPlaying) return;
+  if (!isPlaying || !activeOrder || isPacked) return;
   cup.push(item);
-  renderCup(item);
-  item === "Ais" ? iceSound() : pourSound();
+  cupBounce = 0.2;
+  item === 'Ais' ? sfxIce() : sfxPour();
+  rebuildCup3D();
+  document.getElementById('cupStatus').textContent = cup.join(' → ');
 }
+
 function clearCup() {
-  if (!isPlaying) return;
-  cup = [];
-  renderCup();
+  if (!isPlaying || !activeOrder) return;
+  cup = []; isPacked = false;
+  lidMesh.visible = false; bagMesh.visible = false;
+  rebuildCup3D();
+  document.getElementById('cupStatus').textContent = 'Cawan kosong...';
 }
-function renderCup(added) {
-  document.getElementById("cupArea").innerHTML = cup.length
-    ? cup.map(i => `<span class="cup-item">${i}</span>`).join("")
-    : "<span>Cawan kosong...</span>";
-  drawGlass(added);
+
+function packDelivery() {
+  if (!isPlaying || !activeOrder || !activeOrder.isDelivery || cup.length === 0) return;
+  isPacked = true;
+  lidMesh.visible = true;
+  bagMesh.visible = true;
+  cupBounce = 0.28;
+  sfxPack();
+  showFeedback('Dah siap bungkus! Tekan Serve ke kiri ⬅️', '#90e0ef');
 }
+
 function serveOrder() {
-  if (!isPlaying || !currentOrder) return;
-  const isMatch = cup.length === currentOrder.recipe.length &&
-    cup.every((val, idx) => val === currentOrder.recipe[idx]);
+  if (!isPlaying || !activeOrder) return;
+  if (activeOrder.isDelivery && !isPacked) {
+    cupShake = 0.25;
+    sfxWrong();
+    showFeedback('Order Delivery wajib tekan Bungkus dulu! 🛍️', '#ffe2a0');
+    return;
+  }
+
+  const isMatch = cup.length === activeOrder.recipe.length &&
+    cup.every((val, idx) => val === activeOrder.recipe[idx]);
+
   if (isMatch) {
     combo++;
-    const points = 10 + combo * 2;
-    score += points;
-    showFeedback(`Padu! +${points} mata 🔥`, "#24734e");
-    dingSound();
+    const bonus = activeOrder.isDelivery ? 10 : 0;
+    const pts = 10 + combo * 2 + bonus;
+    score += pts;
+    sfxDing();
+    showFeedback(activeOrder.isDelivery ? `Delivery padu! +${pts} mata 🛵` : `Padu! +${pts} mata 🔥`, '#9fd8b5');
+    cupTargetX = -3.8;
+    servingAnim = true;
+    clearInterval(orderTimer);
+    updateHUD();
+    setTimeout(spawnIncomingOrder, 500);
   } else {
     combo = 0;
-    showFeedback("Salah resepi / susunan! ❌", "#b3412a");
-    tone(160, 0, 0.25, "triangle");
+    cupShake = 0.3;
+    sfxWrong();
+    showFeedback('Salah resepi / susunan! ❌', '#ff8b7b');
+    updateHUD();
+    clearCup();
   }
-  updateStats();
-  nextOrder();
 }
+
 function showFeedback(msg, color) {
-  const fb = document.getElementById("feedback");
-  fb.textContent = msg;
-  fb.style.color = color;
+  const el = document.getElementById('feedback');
+  el.textContent = msg;
+  el.style.color = color;
 }
-function updateStats() {
-  document.getElementById("score").textContent = score;
-  document.getElementById("combo").textContent = combo;
-  document.getElementById("timeLeft").textContent = timeLeft;
+
+function updateHUD() {
+  document.getElementById('score').textContent = score;
+  document.getElementById('combo').textContent = combo;
+  document.getElementById('timeLeft').textContent = timeLeft;
 }
+
 function endGame() {
   isPlaying = false;
   clearInterval(gameTimer);
   clearInterval(orderTimer);
-  document.getElementById("orderName").textContent = `Shift Tamat! Skor: ${score}`;
-  document.getElementById("recipeTags").innerHTML = "";
-  document.getElementById("startBtn").textContent = "Main Lagi";
-  document.getElementById("startBtn").style.display = "block";
-  document.getElementById("finalScore").textContent = score;
-  document.getElementById("endPopup").hidden = false;
-  document.getElementById("againBtn").focus();
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('endOverlay').hidden = false;
 }
 </script>
 </body>
