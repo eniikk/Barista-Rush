@@ -13,63 +13,101 @@
   /* HUD Overlay */
   .hud {
     position: fixed; inset: 0; z-index: 10; pointer-events: none;
-    display: flex; flex-direction: column; justify-content: space-between; padding: 12px;
+    display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
   }
   .top-bar {
     display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
   }
   .stats-pill {
     pointer-events: auto;
-    background: rgba(255, 248, 236, 0.92);
+    background: rgba(255, 248, 236, 0.94);
     border: 3px solid #9c673b; border-radius: 16px;
-    padding: 8px 14px; font-weight: 700; font-size: 0.95rem;
+    padding: 8px 16px; font-weight: 700; font-size: 0.95rem;
     box-shadow: 0 4px 0 #7d4f2c;
     display: flex; gap: 14px;
   }
-  .station-labels {
-    display: flex; justify-content: space-between; width: 100%;
-    position: fixed; top: 68px; left: 0; padding: 0 18px; pointer-events: none;
+  .feedback-top {
+    font-weight: 700; font-size: 1rem;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.45); color: #fff;
+    background: rgba(74, 47, 34, 0.55);
+    padding: 6px 14px; border-radius: 20px;
+    min-height: 32px; display: flex; align-items: center;
+  }
+  .feedback-top:empty { visibility: hidden; }
+
+  /* 3-Column Bottom Stations */
+  .stations-bottom {
+    pointer-events: auto;
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: end;
+    gap: 12px;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-bottom: 6px;
+  }
+
+  .zone-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
   }
   .zone-badge {
-    background: rgba(74, 47, 34, 0.78); color: #fff8ec;
-    padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;
+    background: rgba(74, 47, 34, 0.82); color: #fff8ec;
+    padding: 3px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700;
     letter-spacing: 0.3px;
   }
 
-  /* Order Ticket (Right side / top) */
+  /* Left: Serve Zone */
+  .serve-box {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%;
+  }
+  .serve-box button { width: 100%; max-width: 185px; padding: 12px 16px; font-size: 1rem; }
+
+  /* Center: Recipe + Espresso Bar Controls */
+  .center-box {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%;
+  }
   .order-card {
-    pointer-events: auto;
-    background: #fff8ec; border: 3px dashed #9c673b; border-radius: 16px;
-    padding: 10px 14px; min-width: 195px; max-width: 240px;
-    box-shadow: 0 6px 0 rgba(0,0,0,0.2); text-align: center;
+    background: rgba(255, 248, 236, 0.96);
+    border: 3px dashed #9c673b; border-radius: 16px;
+    padding: 8px 14px; width: 100%; max-width: 440px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.18); text-align: center;
+  }
+  .order-header {
+    display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 4px;
   }
   .order-type {
-    display: inline-block; padding: 2px 10px; border-radius: 10px;
-    font-size: 0.72rem; font-weight: 700; margin-bottom: 4px;
+    display: inline-block; padding: 2px 9px; border-radius: 10px;
+    font-size: 0.72rem; font-weight: 700;
     background: #ffe2a0; color: #4a2f22;
   }
   .order-type.delivery { background: #52b788; color: #fff; }
-  .order-name { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
-  .recipe-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-bottom: 6px; }
-  .tag { background: #f1dfc6; border-radius: 6px; padding: 2px 7px; font-size: 0.75rem; font-weight: 600; }
+  .order-name { font-size: 1.05rem; font-weight: 700; }
+  .recipe-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-bottom: 6px; min-height: 22px; }
+  .tag { background: #f1dfc6; border-radius: 6px; padding: 2px 8px; font-size: 0.78rem; font-weight: 600; }
   .timer-bg { height: 7px; background: #ead9c4; border-radius: 4px; overflow: hidden; }
   .timer-fill { height: 100%; width: 100%; background: #52b788; transition: width 0.1s linear; }
 
-  /* Bottom Controls */
-  .bottom-panel {
-    pointer-events: auto;
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-  }
   .cup-status {
     background: rgba(255, 248, 236, 0.92); border: 2px solid #9c673b;
-    padding: 4px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
+    padding: 3px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700;
   }
   .controls-row {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 720px; width: 100%;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; width: 100%;
   }
+
+  /* Right: Cashier Zone */
+  .cashier-box {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%;
+  }
+  .cashier-box button { width: 100%; max-width: 195px; padding: 12px 16px; font-size: 0.98rem; }
+
   button {
-    border: none; border-radius: 14px; padding: 10px 14px;
-    font-size: 0.9rem; font-weight: 700; color: #4a2f22;
+    border: none; border-radius: 14px; padding: 9px 12px;
+    font-size: 0.88rem; font-weight: 700; color: #4a2f22;
     cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.28);
     transition: transform 0.08s; touch-action: manipulation;
   }
@@ -77,12 +115,22 @@
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-ing { background: #fbe8c8; }
   .btn-receive { background: #ffe2a0; border: 2px solid #b9804f; }
-  .btn-clear { background: #f6c1b8; }
+  .btn-clear { background: #f6c1b8; padding: 8px 14px; font-size: 0.82rem; }
   .btn-pack { background: #90e0ef; }
   .btn-serve { background: #9fd8b5; }
-  .feedback {
-    min-height: 22px; font-weight: 700; font-size: 0.95rem;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.45); color: #fff;
+
+  /* Responsive mobile tweaks */
+  @media (max-width: 720px) {
+    .stations-bottom {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "center center"
+        "left right";
+    }
+    .serve-box { grid-area: left; }
+    .center-box { grid-area: center; }
+    .cashier-box { grid-area: right; }
+    .zone-badge { font-size: 0.68rem; }
   }
 
   /* Overlay Start / End */
@@ -113,39 +161,46 @@
       <span>🔥 <span id="combo">0</span>x</span>
       <span>⏱️ <span id="timeLeft">60</span>s</span>
     </div>
-
-    <div class="order-card" id="orderCard">
-      <div class="order-type" id="orderType">CASHIER</div>
-      <div class="order-name" id="orderName">Tiada Order</div>
-      <div class="recipe-tags" id="recipeTags"></div>
-      <div class="timer-bg"><div class="timer-fill" id="orderBar"></div></div>
-    </div>
+    <div class="feedback-top" id="feedback"></div>
   </div>
 
-  <div class="station-labels">
-    <div class="zone-badge">⬅️ SERVE / PICKUP</div>
-    <div class="zone-badge">☕ ESPRESSO BAR</div>
-    <div class="zone-badge">CASHIER (ORDER) ➡️</div>
-  </div>
-
-  <div class="bottom-panel">
-    <div class="feedback" id="feedback"></div>
-    <div class="cup-status" id="cupStatus">Cawan kosong...</div>
-
-    <div class="controls-row">
-      <button class="btn-ing" onclick="addIng('Espresso')">☕ Espresso</button>
-      <button class="btn-ing" onclick="addIng('Susu')">🥛 Susu</button>
-      <button class="btn-ing" onclick="addIng('Ais')">🧊 Ais</button>
-      <button class="btn-ing" onclick="addIng('Air')">💧 Air</button>
-      <button class="btn-ing" onclick="addIng('Sirap')">🍯 Sirap</button>
-      <button class="btn-ing" onclick="addIng('Matcha')">🍵 Matcha</button>
-    </div>
-
-    <div class="controls-row">
-      <button class="btn-clear" onclick="clearCup()">🗑️ Buang</button>
+  <!-- 3 Stesen Bawah Kaunter -->
+  <div class="stations-bottom">
+    <!-- KIRI: Serve / Pickup -->
+    <div class="zone-col serve-box">
+      <div class="zone-badge">⬅️ SERVE / PICKUP</div>
       <button class="btn-pack" id="packBtn" onclick="packDelivery()" style="display:none;">🛍️ Bungkus</button>
       <button class="btn-serve" id="serveBtn" onclick="serveOrder()">⬅️ Serve!</button>
-      <button class="btn-receive" id="receiveBtn" onclick="receiveOrder()">🔔 Terima Order ➡️</button>
+    </div>
+
+    <!-- TENGAH: Resepi & Bahan bawah Coffee Machine -->
+    <div class="zone-col center-box">
+      <div class="order-card" id="orderCard">
+        <div class="order-header">
+          <div class="order-type" id="orderType">CASHIER</div>
+          <div class="order-name" id="orderName">Tiada Order</div>
+        </div>
+        <div class="recipe-tags" id="recipeTags"></div>
+        <div class="timer-bg"><div class="timer-fill" id="orderBar"></div></div>
+      </div>
+
+      <div class="cup-status" id="cupStatus">Cawan kosong...</div>
+
+      <div class="controls-row">
+        <button class="btn-ing" onclick="addIng('Espresso')">☕ Espresso</button>
+        <button class="btn-ing" onclick="addIng('Susu')">🥛 Susu</button>
+        <button class="btn-ing" onclick="addIng('Ais')">🧊 Ais</button>
+        <button class="btn-ing" onclick="addIng('Air')">💧 Air</button>
+        <button class="btn-ing" onclick="addIng('Sirap')">🍯 Sirap</button>
+        <button class="btn-ing" onclick="addIng('Matcha')">🍵 Matcha</button>
+        <button class="btn-clear" onclick="clearCup()">🗑️ Buang</button>
+      </div>
+    </div>
+
+    <!-- KANAN: Cashier / Terima Order -->
+    <div class="zone-col cashier-box">
+      <div class="zone-badge">CASHIER (ORDER) ➡️</div>
+      <button class="btn-receive" id="receiveBtn" onclick="receiveOrder()">🔔 Terima Order</button>
     </div>
   </div>
 </div>
@@ -153,7 +208,7 @@
 <div class="overlay" id="startOverlay">
   <div class="popup">
     <h1>☕ Barista Rush 3D</h1>
-    <p>1. Tekan <b>Terima Order</b> di Cashier (kanan).<br>2. Bancuh ikut urutan di Mesin Espresso (tengah).<br>3. Bungkus (jika Delivery) & tekan <b>Serve</b> ke kiri!</p>
+    <p>1. Tekan <b>Terima Order</b> di bawah Cashier (kanan).<br>2. Bancuh ikut resepi di bawah Mesin Espresso (tengah).<br>3. Bungkus (jika Delivery) & tekan <b>Serve!</b> di kiri.</p>
     <button class="btn-start" onclick="startGame()">Mula Shift</button>
   </div>
 </div>
@@ -442,7 +497,6 @@ function rebuildCup3D() {
 function animate() {
   requestAnimationFrame(animate);
 
-  // Smooth cup X movement (center -> left when serving)
   cupGroup.position.x += (cupTargetX - cupGroup.position.x) * 0.14;
   if (servingAnim && Math.abs(cupGroup.position.x - (-3.8)) < 0.1) {
     servingAnim = false;
@@ -455,7 +509,6 @@ function animate() {
     }, 350);
   }
 
-  // Bounce & Shake
   cupBounce *= 0.85;
   cupGroup.position.y = 1.04 + cupBounce;
   if (cupShake > 0.01) {
@@ -465,7 +518,6 @@ function animate() {
     cupGroup.rotation.z = 0;
   }
 
-  // Cashier screen blink when order waiting
   if (incomingOrder && !activeOrder) {
     screenFace.material.color.setHex(Math.floor(Date.now() / 300) % 2 === 0 ? 0x52b788 : 0xffe2a0);
   } else {
@@ -514,7 +566,7 @@ function spawnIncomingOrder() {
   rebuildCup3D();
   document.getElementById('packBtn').style.display = 'none';
   document.getElementById('receiveBtn').disabled = false;
-  document.getElementById('orderType').textContent = isDelivery ? '🛵 DELIVERY (CASHIER)' : '🚶 WALK-IN (CASHIER)';
+  document.getElementById('orderType').textContent = isDelivery ? '🛵 DELIVERY' : '🚶 WALK-IN';
   document.getElementById('orderType').className = isDelivery ? 'order-type delivery' : 'order-type';
   document.getElementById('orderName').textContent = 'Order Baru! Tekan Terima';
   document.getElementById('recipeTags').innerHTML = '';
