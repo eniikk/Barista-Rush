@@ -56,10 +56,10 @@
 
   /* Indicator Dots (Mobile Only) */
   .cam-dots {
-    display: none; justify-content: center; gap: 8px; margin-bottom: 4px;
+    display: none; justify-content: center; gap: 8px; margin-bottom: 6px;
   }
   .dot {
-    background: rgba(255, 248, 236, 0.5);
+    background: rgba(255, 248, 236, 0.55);
     border: 2px solid #9c673b;
     padding: 3px 10px; border-radius: 12px;
     font-size: 0.7rem; font-weight: 700; color: #4a2f22;
@@ -119,8 +119,39 @@
     background: rgba(255, 248, 236, 0.92); border: 2px solid #9c673b;
     padding: 3px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700;
   }
-  .controls-row {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; width: 100%;
+
+  /* Organized 3x2 Ingredients Grid */
+  .ing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 440px;
+  }
+  .btn-ing {
+    background: #fbe8c8;
+    border: 2px solid #e0c397;
+    padding: 10px 6px;
+    font-size: 0.88rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .btn-ing span.icon { font-size: 1.25rem; line-height: 1; }
+  .btn-ing.ing-base { background: #e8f4f8; border-color: #b7d7e4; }
+  .btn-ing.ing-syrup { background: #fff0cc; border-color: #e6c675; }
+  .btn-ing.ing-milk { background: #fffdf6; border-color: #e5dcc5; }
+  .btn-ing.ing-coffee { background: #ecd8c9; border-color: #b88b6d; }
+  .btn-ing.ing-matcha { background: #e1f0d1; border-color: #9ec479; }
+
+  .btn-clear-full {
+    background: #f6c1b8;
+    border: 2px solid #df9b90;
+    width: 100%;
+    max-width: 440px;
+    padding: 8px 14px;
+    font-size: 0.84rem;
   }
 
   button {
@@ -131,9 +162,7 @@
   }
   button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.28); }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-ing { background: #fbe8c8; }
   .btn-receive { background: #ffe2a0; border: 2px solid #b9804f; }
-  .btn-clear { background: #f6c1b8; padding: 8px 14px; font-size: 0.82rem; }
   .btn-pack { background: #90e0ef; }
   .btn-serve { background: #9fd8b5; }
 
@@ -214,15 +243,28 @@
 
         <div class="cup-status" id="cupStatus">Cawan kosong...</div>
 
-        <div class="controls-row">
-          <button class="btn-ing" onclick="addIng('Espresso')">☕ Espresso</button>
-          <button class="btn-ing" onclick="addIng('Susu')">🥛 Susu</button>
-          <button class="btn-ing" onclick="addIng('Ais')">🧊 Ais</button>
-          <button class="btn-ing" onclick="addIng('Air')">💧 Air</button>
-          <button class="btn-ing" onclick="addIng('Sirap')">🍯 Sirap</button>
-          <button class="btn-ing" onclick="addIng('Matcha')">🍵 Matcha</button>
-          <button class="btn-clear" onclick="clearCup()">🗑️ Buang</button>
+        <div class="ing-grid">
+          <button class="btn-ing ing-base" onclick="addIng('Ais')">
+            <span class="icon">🧊</span><span>Ais</span>
+          </button>
+          <button class="btn-ing ing-base" onclick="addIng('Air')">
+            <span class="icon">💧</span><span>Air</span>
+          </button>
+          <button class="btn-ing ing-syrup" onclick="addIng('Sirap')">
+            <span class="icon">🍯</span><span>Sirap</span>
+          </button>
+          <button class="btn-ing ing-milk" onclick="addIng('Susu')">
+            <span class="icon">🥛</span><span>Susu</span>
+          </button>
+          <button class="btn-ing ing-coffee" onclick="addIng('Espresso')">
+            <span class="icon">☕</span><span>Espresso</span>
+          </button>
+          <button class="btn-ing ing-matcha" onclick="addIng('Matcha')">
+            <span class="icon">🍵</span><span>Matcha</span>
+          </button>
         </div>
+
+        <button class="btn-clear-full" onclick="clearCup()">🗑️ Buang & Mula Semula</button>
       </div>
 
       <!-- KANAN (2): Cashier / Terima Order -->
@@ -279,7 +321,6 @@ const sfxDing = () => [660, 880, 1320].forEach((f,i) => playTone(f, i*0.07, 0.3,
 const sfxWrong = () => playTone(150, 0, 0.25, 'sawtooth', 0.07);
 
 // ================= FNAF CAMERA PANNING STATE =================
-// 0 = Left (Serve), 1 = Center (Espresso Bar), 2 = Right (Cashier)
 let currentStation = 1;
 const STATION_CAM_X = [-3.8, 0, 3.8];
 let targetCamX = 0;
@@ -299,14 +340,12 @@ function setStation(idx) {
 }
 function moveCam(dir) { setStation(currentStation + dir); }
 
-// Swipe gesture support (FNAF feel)
 let touchStartX = 0;
 document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
 document.addEventListener('touchend', e => {
   if (!isMobile() || !isPlaying) return;
   const diff = e.changedTouches[0].screenX - touchStartX;
   if (Math.abs(diff) > 45) {
-    // Swipe kiri = pusing ke kanan (Cashier), Swipe kanan = pusing ke kiri (Serve)
     diff < 0 ? moveCam(1) : moveCam(-1);
   }
 }, { passive: true });
@@ -545,12 +584,10 @@ function rebuildCup3D() {
 function animate() {
   requestAnimationFrame(animate);
 
-  // Smooth FNAF-style camera panning on mobile
   const camDesiredX = isMobile() ? targetCamX : 0;
   camera.position.x += (camDesiredX - camera.position.x) * 0.12;
   camera.lookAt(camera.position.x * 0.85, 1.3, 0);
 
-  // Cup slide animation
   cupGroup.position.x += (cupTargetX - cupGroup.position.x) * 0.14;
   if (servingAnim && Math.abs(cupGroup.position.x - (-3.8)) < 0.1) {
     servingAnim = false;
@@ -560,7 +597,7 @@ function animate() {
       lidMesh.visible = false;
       bagMesh.visible = false;
       rebuildCup3D();
-      if (isMobile()) setStation(2); // auto pan ke Cashier untuk order seterusnya
+      if (isMobile()) setStation(2);
     }, 380);
   }
 
@@ -603,7 +640,7 @@ function startGame() {
   rebuildCup3D();
   updateHUD();
   spawnIncomingOrder();
-  if (isMobile()) setStation(2); // mula di Cashier (kanan)
+  if (isMobile()) setStation(2);
 
   clearInterval(gameTimer);
   gameTimer = setInterval(() => {
@@ -645,7 +682,7 @@ function receiveOrder() {
   if (activeOrder.isDelivery) {
     document.getElementById('packBtn').style.display = 'inline-block';
   }
-  if (isMobile()) setStation(1); // auto pan ke Espresso Bar bila terima order
+  if (isMobile()) setStation(1);
 
   orderTime = 100;
   clearInterval(orderTimer);
